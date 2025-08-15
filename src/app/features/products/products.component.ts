@@ -63,13 +63,13 @@ import { Product, ProductFilters } from '@core/models/product.interface';
 
             <div class="price-range">
               <label>Price Range</label>
-              <mat-slider formControlName="priceRange" [min]="0" [max]="1000" [step]="10">
-                <input matSliderStartThumb formControlName="priceRange">
-                <input matSliderEndThumb formControlName="priceRange">
+              <mat-slider [min]="0" [max]="1000" [step]="10" [discrete]="true">
+                <input matSliderStartThumb [(ngModel)]="priceRangeStart" (valueChange)="updatePriceRange()">
+                <input matSliderEndThumb [(ngModel)]="priceRangeEnd" (valueChange)="updatePriceRange()">
               </mat-slider>
               <div class="price-labels">
-                <span>{{ filtersForm.get('priceRange')?.value?.[0] | currency }}</span>
-                <span>{{ filtersForm.get('priceRange')?.value?.[1] | currency }}</span>
+                <span>{{ priceRangeStart | currency }}</span>
+                <span>{{ priceRangeEnd | currency }}</span>
               </div>
             </div>
 
@@ -332,6 +332,10 @@ export class ProductsComponent implements OnInit {
   loading = signal(false);
   error = signal<string | null>(null);
 
+  // Price range properties
+  priceRangeStart = 0;
+  priceRangeEnd = 1000;
+
   // Computed values
   filteredProducts = computed(() => this.products());
 
@@ -342,7 +346,6 @@ export class ProductsComponent implements OnInit {
     this.filtersForm = this.fb.group({
       searchTerm: [''],
       category: [''],
-      priceRange: [[0, 1000]],
       inStock: [false],
       rating: [0]
     });
@@ -353,11 +356,17 @@ export class ProductsComponent implements OnInit {
     this.loadCategories();
   }
 
+  updatePriceRange(): void {
+    // This method is called when the price range slider changes
+    // You can add filtering logic here if needed
+  }
+
   loadProducts(): void {
     this.loading.set(true);
     this.error.set(null);
 
     const filters = this.filtersForm.value as ProductFilters;
+    filters.priceRange = [this.priceRangeStart, this.priceRangeEnd];
     
     this.productService.getProducts(filters).subscribe({
       next: (products) => {
@@ -386,10 +395,11 @@ export class ProductsComponent implements OnInit {
     this.filtersForm.reset({
       searchTerm: '',
       category: '',
-      priceRange: [0, 1000],
       inStock: false,
       rating: 0
     });
+    this.priceRangeStart = 0;
+    this.priceRangeEnd = 1000;
     this.loadProducts();
   }
 
