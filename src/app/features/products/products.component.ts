@@ -64,8 +64,8 @@ import { Product, ProductFilters } from '@core/models/product.interface';
             <div class="price-range">
               <label>Price Range</label>
               <mat-slider [min]="0" [max]="1000" [step]="10" [discrete]="true">
-                <input matSliderStartThumb [(ngModel)]="priceRangeStart" (valueChange)="updatePriceRange()">
-                <input matSliderEndThumb [(ngModel)]="priceRangeEnd" (valueChange)="updatePriceRange()">
+                <input matSliderStartThumb [(ngModel)]="priceRangeStart" [ngModelOptions]="{standalone: true}" (valueChange)="updatePriceRange()">
+                <input matSliderEndThumb [(ngModel)]="priceRangeEnd" [ngModelOptions]="{standalone: true}" (valueChange)="updatePriceRange()">
               </mat-slider>
               <div class="price-labels">
                 <span>{{ priceRangeStart | currency }}</span>
